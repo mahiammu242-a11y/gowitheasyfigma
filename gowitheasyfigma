@@ -1,0 +1,97 @@
+import { useState } from 'react';
+import { LoginScreen } from './components/screens/LoginScreen';
+import { HomeScreen } from './components/screens/HomeScreen';
+import { IncomingRequestsScreen } from './components/screens/IncomingRequestsScreen';
+import { ServiceManagementScreen } from './components/screens/ServiceManagementScreen';
+import { InspectionFormScreen } from './components/screens/InspectionFormScreen';
+import { PartsCostScreen } from './components/screens/PartsCostScreen';
+import { ProofUploadScreen } from './components/screens/ProofUploadScreen';
+import { AnalyticsScreen } from './components/screens/AnalyticsScreen';
+import { GarageProfileScreen } from './components/screens/GarageProfileScreen';
+import { BottomNav } from './components/BottomNav';
+import { Sidebar } from './components/Sidebar';
+import { Header } from './components/Header';
+
+export default function App() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [currentScreen, setCurrentScreen] = useState<string>('home');
+  const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  const handleLogin = () => {
+    setIsLoggedIn(true);
+    setCurrentScreen('home');
+  };
+
+  const navigateTo = (screen: string, serviceId?: string) => {
+    setCurrentScreen(screen);
+    if (serviceId) {
+      setSelectedServiceId(serviceId);
+    }
+    setIsSidebarOpen(false);
+  };
+
+  const renderScreen = () => {
+    switch (currentScreen) {
+      case 'home':
+        return <HomeScreen onNavigate={navigateTo} />;
+      case 'requests':
+        return <IncomingRequestsScreen onNavigate={navigateTo} />;
+      case 'service':
+        return <ServiceManagementScreen serviceId={selectedServiceId} onNavigate={navigateTo} />;
+      case 'inspection':
+        return <InspectionFormScreen serviceId={selectedServiceId} onNavigate={navigateTo} />;
+      case 'parts':
+        return <PartsCostScreen serviceId={selectedServiceId} onNavigate={navigateTo} />;
+      case 'proof':
+        return <ProofUploadScreen serviceId={selectedServiceId} onNavigate={navigateTo} />;
+      case 'analytics':
+        return <AnalyticsScreen />;
+      case 'profile':
+        return <GarageProfileScreen />;
+      default:
+        return <HomeScreen onNavigate={navigateTo} />;
+    }
+  };
+
+  if (!isLoggedIn) {
+    return <LoginScreen onLogin={handleLogin} />;
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      {/* Desktop Sidebar */}
+      <div className="hidden lg:block">
+        <Sidebar currentScreen={currentScreen} onNavigate={navigateTo} />
+      </div>
+
+      {/* Mobile Sidebar Overlay */}
+      {isSidebarOpen && (
+        <div 
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setIsSidebarOpen(false)}
+        >
+          <div 
+            className="w-64 h-full"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Sidebar currentScreen={currentScreen} onNavigate={navigateTo} />
+          </div>
+        </div>
+      )}
+
+      {/* Main Content */}
+      <div className="lg:ml-64">
+        <Header onMenuClick={() => setIsSidebarOpen(true)} />
+        <main className="pb-20 lg:pb-8">
+          {renderScreen()}
+        </main>
+      </div>
+
+      {/* Bottom Navigation for Mobile */}
+      <div className="lg:hidden">
+        <BottomNav currentScreen={currentScreen} onNavigate={navigateTo} />
+      </div>
+    </div>
+  );
+}
